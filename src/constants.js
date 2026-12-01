@@ -65,7 +65,8 @@ export const DEFAULT_BRAND = {
   shortName: 'UVeye',
   color: '#1d2939',
   textColor: '#fff',
-  logoSvg: `<svg width="90" height="22" viewBox="0 0 140 28" xmlns="http://www.w3.org/2000/svg"><text x="0" y="22" font-family="-apple-system,Arial,sans-serif" font-weight="800" font-size="22" fill="white" letter-spacing="3">UVEYE</text></svg>`,
+  // real UVeye wordmark (public/brand); fleet brands keep their own logoSvg
+  logoImg: 'brand/uveye-wordmark-light.svg',
   sub: 'Damage Dictionary',
   sidebarColor: '#1d2939',
 }

@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react'
 import { SEV, imgUrl } from '../constants'
 import SevBadge from './SevBadge'
+import DotBadge from './DotBadge'
 import { loadAdjust, applyAdjust, defaultAdjust, BRIGHT, CONTRAST } from '../photoAdjust'
 const x = React.createElement
 const { Fragment } = React
@@ -36,18 +37,28 @@ function PhotoAdjust(){
   );
 }
 
-// ══ DOT INFO ════════════════════════════════════════════════════════════════
-function DotInfo({dot}){
-  if(!dot||!(dot.whyFindIt||dot.yardAction||dot.cfr||dot.oosTrigger))return x('div',{className:'small text-muted px-2 pb-2'},'No DOT info for this detection.');
+// ══ DETAIL CARD (top of the panel): why it matters first ═══════════════════
+function DetailCard({row,fleet,isDefault}){
+  if(!row)return null;
+  const dot=row.dot||{};
   const a=(dot.yardAction||'').toUpperCase();
   const cls=a.includes('HOLD')?'danger':a.includes('PRIORITIZE')?'warning':a.includes('FLAG')?'success':'secondary';
-  const row=(label,val,icon)=>val&&val!=='N/A'?x('div',{className:'small mb-1'},x('i',{className:'mdi '+icon+' me-1 text-muted'}),x('span',{className:'fw-semibold'},label+': '),val):null;
-  return x('div',{className:'border rounded p-2 mb-2 bg-body-tertiary'},
-    row('Why find it',dot.whyFindIt,'mdi-alert-circle-outline'),
-    dot.yardAction&&x('div',{className:`small mb-1 d-flex gap-2 align-items-start text-${cls}-emphasis`},x('i',{className:'mdi mdi-warehouse mt-0'}),x('span',null,x('span',{className:'fw-semibold'},'Yard action: '),dot.yardAction)),
-    row('CFR citation',dot.cfr,'mdi-gavel'),
-    row('OOS trigger',dot.oosTrigger!=='No CVSA OOS Criteria'?dot.oosTrigger:null,'mdi-close-octagon-outline'),
-    row('Fleet impact',dot.fleetImpact,'mdi-cash')
+  const line=(label,val,icon)=>val&&val!=='N/A'?x('div',{className:'small mb-2'},x('i',{className:'mdi '+icon+' me-1 text-muted'}),x('span',{className:'fw-semibold'},label+': '),val):null;
+  return x('div',{className:'pdv-detail p-3 border-bottom'},
+    x('div',{className:'d-flex align-items-center flex-wrap gap-2 mb-2'},
+      x('span',{className:'fw-bold'},row.detection),
+      x(SevBadge,{sev:row.sev,fleet}),
+      x(DotBadge,{tier:dot.regTier,long:true})
+    ),
+    dot.whyFindIt&&x('div',{className:'mb-3'},
+      x('div',{className:'small fw-semibold text-primary mb-1',style:{letterSpacing:'.5px'}},'WHY FIND IT'),
+      x('div',null,dot.whyFindIt)
+    ),
+    dot.yardAction&&x('div',{className:`small mb-2 d-flex gap-2 align-items-start text-${cls}-emphasis`},x('i',{className:'mdi mdi-warehouse'}),x('span',null,x('span',{className:'fw-semibold'},'Yard action: '),dot.yardAction)),
+    line('CFR citation',dot.cfr,'mdi-gavel'),
+    line('OOS trigger',dot.oosTrigger!=='No CVSA OOS Criteria'?dot.oosTrigger:null,'mdi-close-octagon-outline'),
+    line('Fleet impact',dot.fleetImpact,'mdi-cash'),
+    isDefault&&x('div',{className:'small text-muted fst-italic'},'Showing the most severe damage type. Pick another in the list below.')
   );
 }
 
@@ -56,17 +67,20 @@ function PDV({rows,partName,fleet,onClose,onOpenLightbox,initialDet=null}){
   const[selDet,setSelDet]=useState(initialDet);
   const healthyImgs=useMemo(()=>{const seen=new Set(),imgs=[];for(const r of rows)for(const h of r.images.healthy){if(!seen.has(h.path)){seen.add(h.path);imgs.push({...h,det:'Healthy'});}} return imgs;},[rows]);
   const damagedImgs=useMemo(()=>{const imgs=[];for(const r of rows)for(const d of r.images.damaged)imgs.push({...d,det:r.detection});return imgs;},[rows]);
+  const SEVN={'SEV 1':1,'SEV 2':2,'SEV 3':3};
+  const focusRow=useMemo(()=>rows.find(r=>r.detection===selDet)||[...rows].sort((a,b)=>(SEVN[a.sev]||9)-(SEVN[b.sev]||9))[0],[rows,selDet]);
   const filteredDamaged=selDet?damagedImgs.filter(i=>i.det===selDet):damagedImgs;
   const bySev=useMemo(()=>{const g={'SEV 1':[],'SEV 2':[],'SEV 3':[],'other':[]};for(const r of rows)(g[r.sev]||g['other']).push(r);return g;},[rows]);
   return x(Fragment,null,
-    x('div',{className:'d-flex align-items-center px-3 py-2 bg-white border-bottom',style:{position:'sticky',top:0,zIndex:10}},
+    x('div',{className:'d-flex align-items-center px-3 py-2 bg-body border-bottom',style:{position:'sticky',top:0,zIndex:10}},
       x('button',{className:'btn btn-sm btn-light me-2',onClick:onClose},x('i',{className:'mdi mdi-arrow-left'})),
       x('div',{className:'flex-fill'},
         x('div',{className:'fw-semibold'},partName),
         rows[0]&&x('div',{className:'small text-muted'},rows[0].vehicle,' · ',rows[0].category)
       )
     ),
-    x('div',{className:'d-flex gap-3 p-3 bg-light border-bottom'},
+    x(DetailCard,{row:focusRow,fleet,isDefault:!selDet}),
+    x('div',{className:'d-flex gap-3 p-3 bg-body-tertiary border-bottom'},
       [
         [rows.length,'Damage types','text-dark'],
         [rows.filter(r=>r.images.damaged.length).length,'With examples','text-primary'],
@@ -92,11 +106,11 @@ function PDV({rows,partName,fleet,onClose,onOpenLightbox,initialDet=null}){
           cfg&&x('div',{className:'d-flex align-items-center gap-2 mb-2'},x(SevBadge,{sev:sk,fleet}),x('span',{className:'small text-muted'},cfg.int)),
           r.map((row,i)=>{
             const thumb=row.images.damaged[0]||row.images.healthy[0],isSel=selDet===row.detection;
-            return x(Fragment,{key:i},x('div',{className:`d-flex align-items-center gap-2 p-2 rounded mb-1${isSel?' border border-primary bg-primary-subtle':' border'}`,style:{cursor:'pointer'},onClick:()=>setSelDet(isSel?null:row.detection)},
+            return x('div',{key:i,className:`d-flex align-items-center gap-2 p-2 rounded mb-1${isSel?' border border-primary bg-primary-subtle':' border'}`,style:{cursor:'pointer'},onClick:()=>{setSelDet(isSel?null:row.detection);document.querySelector('.pdv-panel')?.scrollTo({top:0,behavior:'smooth'});}},
               x('div',{style:{width:52,height:36,borderRadius:4,overflow:'hidden',background:'var(--bs-gray-200)',flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center'}},thumb&&x('img',{className:'dd-photo',src:imgUrl(thumb.path),alt:'',style:{width:'100%',height:'100%',objectFit:'contain'}})),
               x('div',{className:'flex-fill small'},x('div',{className:'fw-semibold'},row.detection),x('div',{className:'text-muted'},row.images.damaged.length>0?row.images.damaged.length+' example'+(row.images.damaged.length!==1?'s':''):'No example yet')),
               row.images.damaged.length>0&&x('button',{className:'btn btn-sm btn-outline-primary',onClick:e=>{e.stopPropagation();onOpenLightbox(row.images.damaged,0,row.detection+' · '+partName);}},x('i',{className:'mdi mdi-eye'}))
-            ),isSel&&x(DotInfo,{dot:row.dot}));
+            );
           })
         );
       })
@@ -108,4 +122,4 @@ function PDV({rows,partName,fleet,onClose,onOpenLightbox,initialDet=null}){
 
 export default PDV
 
-export { Carousel, DotInfo }
+export { Carousel }

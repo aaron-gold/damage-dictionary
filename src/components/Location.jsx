@@ -2,6 +2,7 @@ import React, { useState, useMemo, useRef, useLayoutEffect } from 'react'
 import { imgUrl } from '../constants'
 import { MAPS, VEHICLE_FILTER, baseId, rowMatches } from '../zoneMap'
 import SevBadge from './SevBadge'
+import DotBadge from './DotBadge'
 
 // Precise per-part outlines + matching drawings live in src/layout/assets/diagrams
 import truckSidesSvg from '../layout/assets/diagrams/truck-unified.svg?raw'
@@ -196,8 +197,6 @@ export default function Location({ data, fleet, onSelectPart }) {
               <div style={{ maxHeight: 520, overflowY: 'auto' }}>
                 {selPart && selPartRows.length > 0 ? selPartRows.map((row, i) => {
                   const thumb = row.images.damaged[0] || row.images.healthy[0]
-                  const t1 = row.dot?.regTier?.includes('1')
-                  const t2 = row.dot?.regTier?.includes('2')
                   return (
                     <div key={i} className="d-flex align-items-center gap-2 px-3 py-2 border-bottom" style={{ cursor: 'pointer' }}
                       onClick={() => onSelectPart(row.carPart, row.detection)}>
@@ -208,7 +207,7 @@ export default function Location({ data, fleet, onSelectPart }) {
                         <div className="fw-semibold text-truncate">{row.detection}</div>
                         {row.images.damaged.length > 0 && <div className="text-primary" style={{ fontSize: 10 }}>{row.images.damaged.length} photo{row.images.damaged.length !== 1 ? 's' : ''}</div>}
                       </div>
-                      {(t1 || t2) && <span className={'badge border small bg-' + (t1 ? 'danger' : 'warning') + '-subtle text-' + (t1 ? 'danger' : 'warning') + '-emphasis'}>{t1 ? 'OOS' : 'Viol'}</span>}
+                      <DotBadge tier={row.dot?.regTier} />
                       <SevBadge sev={row.sev} fleet={fleet} />
                       <i className="mdi mdi-open-in-new text-muted ms-1" />
                     </div>

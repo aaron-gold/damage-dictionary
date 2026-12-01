@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react'
 import { SEV, imgUrl } from '../constants'
 import SevBadge from './SevBadge'
+import DotBadge from './DotBadge'
 const x = React.createElement
 const { Fragment } = React
 
@@ -27,13 +28,6 @@ function DamageLines({data,fleet,onSelectPart}){
     if(a.includes('FLAG'))return'FLAG FOR PM';
     return'LOG & MONITOR';
   }
-  function dotTierBadge(tier){
-    if(!tier)return null;
-    const cls=tier.includes('1')?'danger':tier.includes('2')?'warning':tier.includes('3')?'info':'secondary';
-    const label=tier.includes('1')?'OOS':tier.includes('2')?'Violation':tier.includes('3')?'State DOT':'Commercial';
-    return x('span',{className:`badge bg-${cls}-subtle text-${cls}-emphasis border border-${cls}-subtle small`},label);
-  }
-
   function SortBtn({k,l}){
     const on=sort.col===k;
     return x('button',{className:'btn btn-sm '+(on?'btn-primary':'btn-outline-secondary'),
@@ -69,7 +63,7 @@ function DamageLines({data,fleet,onSelectPart}){
                   x('span',{className:'text-muted small'},'·'),
                   x('span',{className:'small'},row.detection),
                   x(SevBadge,{sev:row.sev,fleet}),
-                  dotTierBadge(dot.regTier)
+                  x(DotBadge,{tier:dot.regTier})
                 ),
                 // ── Why find it (always visible) ──
                 dot.whyFindIt&&x('div',{className:'small text-muted text-truncate',style:{maxWidth:'100%'}},

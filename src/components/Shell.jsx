@@ -13,6 +13,7 @@ import Lightbox from './Lightbox'
 import FeedbackModal from './FeedbackModal'
 import ExportModal from './ExportModal'
 import TabErrorBoundary from './TabErrorBoundary'
+import Intro from './Intro'
 
 const NAV = [
   { id: 'overview',  label: 'Overview',      icon: 'mdi-view-grid-outline' },
@@ -37,6 +38,13 @@ export default function Shell() {
   const [lightbox, setLightbox] = useState(null)
   const [showFeedback, setShowFeedback] = useState(false)
   const [showExport, setShowExport]     = useState(false)
+  const [showIntro, setShowIntro]       = useState(() => {
+    try { return localStorage.getItem('dd_intro_seen') !== '1' } catch { return true }
+  })
+  const closeIntro = () => {
+    setShowIntro(false)
+    try { localStorage.setItem('dd_intro_seen', '1') } catch {}
+  }
   const [darkMode, setDarkMode] = useState(() => {
     try { return localStorage.getItem('dd_dark') === 'true' } catch { return false }
   })
@@ -100,13 +108,19 @@ export default function Shell() {
       <div className="dd-sidebar" style={sidebarStyle}>
         {/* Logo */}
         <div className="p-3 pb-2 border-bottom dd-sidebar-section">
-          {brand.logoSvg
-            ? <div dangerouslySetInnerHTML={{ __html: brand.logoSvg }} />
-            : <svg width="80" height="18" viewBox="0 0 120 24"><text y="18" fontFamily="sans-serif" fontWeight="800" fontSize="18" fill="white" letterSpacing="4">UVEYE</text></svg>
+          {brand.logoImg
+            ? <img className="dd-brand-logo" src={import.meta.env.BASE_URL + brand.logoImg} alt="UVeye" />
+            : <div dangerouslySetInnerHTML={{ __html: brand.logoSvg }} />
           }
           <div style={{ color: '#fff', fontSize: 10, opacity: .45, marginTop: 3, letterSpacing: '.8px', textTransform: 'uppercase' }}>
             Damage Dictionary
           </div>
+          {brand.logoSvg && !brand.logoImg && (
+            <div className="d-flex align-items-center gap-2" style={{ marginTop: 8, opacity: .6 }}>
+              <span style={{ color: '#fff', fontSize: 9, letterSpacing: '.8px', textTransform: 'uppercase' }}>Powered by</span>
+              <img className="dd-brand-logo" style={{ width: 62 }} src={import.meta.env.BASE_URL + 'brand/uveye-wordmark-light.svg'} alt="UVeye" />
+            </div>
+          )}
         </div>
 
         {/* Nav */}
@@ -123,6 +137,13 @@ export default function Shell() {
             </li>
           ))}
         </ul>
+
+        <div className="px-0 pb-2">
+          <button onClick={() => setShowIntro(true)} className="dd-nav-btn sm" style={{ color: 'rgba(255,255,255,.8)' }}>
+            <i className="mdi mdi-help-circle-outline" />
+            About this tool
+          </button>
+        </div>
 
         {/* Footer */}
         <div className="border-top py-2 dd-sidebar-section">
@@ -156,7 +177,7 @@ export default function Shell() {
         <div className="d-flex align-items-center justify-content-between dd-topbar">
           <div>
             <div className="dd-topbar-title">{TAB_TITLES[tab]}</div>
-            <div className="dd-topbar-sub">{totalVisible} damage types</div>
+            <div className="dd-topbar-sub">{totalVisible} damage types{tab !== 'overview' && <span className="dd-hint ms-2"><i className="mdi mdi-gesture-tap me-1" />Click any item to open its detail panel</span>}</div>
           </div>
           <button onClick={() => setShowExport(true)}
             className="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1">
@@ -180,6 +201,19 @@ export default function Shell() {
             <div className="alert alert-danger mt-3">
               <i className="mdi mdi-alert-circle me-2" />
               Failed to load catalog: {error}
+            </div>
+          )}
+          {data && tab === 'overview' && (
+            <div className="card mb-3 border-start border-primary border-4">
+              <div className="card-body py-3 d-flex align-items-center gap-3 flex-wrap">
+                <i className="mdi mdi-view-split-vertical text-primary fs-3" />
+                <div className="flex-fill" style={{ minWidth: 240 }}>
+                  <div className="fw-semibold">Open any part to see the full picture</div>
+                  <div className="small text-muted">Click a part or damage line and a detail panel slides in with healthy vs damaged photos, why it matters and what to do at the yard.</div>
+                </div>
+                <button className="btn btn-primary btn-sm" onClick={() => setTab('location')}><i className="mdi mdi-map-marker-outline me-1" />Pick from the diagram</button>
+                <button className="btn btn-outline-secondary btn-sm" onClick={() => setTab('lines')}>Browse damage lines</button>
+              </div>
             </div>
           )}
           {data && (
@@ -214,6 +248,7 @@ export default function Shell() {
       )}
 
       {/* ── Overlays ────────────────────────────────────────────── */}
+      {showIntro   && <Intro onClose={closeIntro} onStart={() => { closeIntro(); setTab('location') }} />}
       {showExport  && <ExportModal  data={filtered} onClose={() => setShowExport(false)} />}
       {lightbox    && <Lightbox {...lightbox} onClose={() => setLightbox(null)} />}
       {showFeedback && <FeedbackModal data={data} onClose={() => setShowFeedback(false)} onLineAdded={line => {
