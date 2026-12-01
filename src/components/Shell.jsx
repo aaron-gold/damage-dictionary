@@ -14,6 +14,7 @@ import FeedbackModal from './FeedbackModal'
 import ExportModal from './ExportModal'
 import TabErrorBoundary from './TabErrorBoundary'
 import Intro from './Intro'
+import { tierNum } from './DotBadge'
 
 const NAV = [
   { id: 'overview',  label: 'Overview',      icon: 'mdi-view-grid-outline' },
@@ -37,6 +38,8 @@ export default function Shell() {
   const [activePart, setActivePart] = useState(null)
   const [lightbox, setLightbox] = useState(null)
   const [showFeedback, setShowFeedback] = useState(false)
+  const [feedbackSeed, setFeedbackSeed]   = useState(null)
+  const openFeedback = (seed = null) => { setFeedbackSeed(seed); setShowFeedback(true) }
   const [showExport, setShowExport]     = useState(false)
   const [showIntro, setShowIntro]       = useState(() => {
     try { return localStorage.getItem('dd_intro_seen') !== '1' } catch { return true }
@@ -49,8 +52,16 @@ export default function Shell() {
     try { return localStorage.getItem('dd_dark') === 'true' } catch { return false }
   })
   const [filters, setFilters] = useState({
-    search: '', sevs: new Set(), withExamples: false, category: '', detection: '',
+    search: '', sevs: new Set(), dot: '', withExamples: false, category: '', detection: '',
   })
+
+  // Customer view: tint page + cards from the brand colour so they match the sidebar
+  React.useEffect(() => {
+    const r = document.documentElement
+    if (fleet) { r.setAttribute('data-fleet', fleet); r.style.setProperty('--lb-brand', brand.sidebarColor) }
+    else { r.removeAttribute('data-fleet'); r.style.removeProperty('--lb-brand') }
+    return () => { r.removeAttribute('data-fleet'); r.style.removeProperty('--lb-brand') }
+  }, [fleet, brand])
 
   // Apply dark mode
   React.useEffect(() => {
@@ -64,6 +75,7 @@ export default function Shell() {
     if (!data) return []
     let r = data
     if (filters.sevs.size)      r = r.filter(d => filters.sevs.has(d.sev))
+    if (filters.dot)            r = r.filter(d => tierNum(d.dot?.regTier) === +filters.dot)
     if (filters.withExamples)   r = r.filter(d => d.images.damaged.length > 0)
     if (filters.category)       r = r.filter(d => d.category === filters.category)
     if (filters.search) {
@@ -116,7 +128,7 @@ export default function Shell() {
             Damage Dictionary
           </div>
           {brand.logoSvg && !brand.logoImg && (
-            <div className="d-flex align-items-center gap-2" style={{ marginTop: 8, opacity: .6 }}>
+            <div className="d-flex align-items-center gap-2" style={{ marginTop: 8, opacity: .9 }}>
               <span style={{ color: '#fff', fontSize: 9, letterSpacing: '.8px', textTransform: 'uppercase' }}>Powered by</span>
               <img className="dd-brand-logo" style={{ width: 62 }} src={import.meta.env.BASE_URL + 'brand/uveye-wordmark-light.svg'} alt="UVeye" />
             </div>
@@ -152,11 +164,14 @@ export default function Shell() {
             <i className={`mdi ${darkMode ? 'mdi-weather-sunny' : 'mdi-moon-waning-crescent'}`} />
             {darkMode ? 'Light mode' : 'Dark mode'}
           </button>
-          <button onClick={() => setShowFeedback(true)}
+          <button onClick={() => openFeedback()}
             className="dd-nav-btn sm">
             <i className="mdi mdi-message-plus-outline" />
             Submit feedback
           </button>
+          {/* share links are internal-only: a customer view must not show other customers */}
+          {!fleet && (
+            <>
           <div style={{ borderTop: '1px solid rgba(255,255,255,.08)', margin: '6px 12px 4px' }} />
           <div style={{ padding: '4px 12px 4px', fontSize: 10, color: 'rgba(255,255,255,.35)', textTransform: 'uppercase', letterSpacing: '.8px' }}>Fleet links</div>
           {[['mvt','MVT'],['walmart','Walmart'],['amazon','Amazon']].map(([id,name]) =>
@@ -166,6 +181,8 @@ export default function Shell() {
               <i className="mdi mdi-link-variant" />
               {name}
             </button>
+          )}
+            </>
           )}
         </div>
       </div>
@@ -242,6 +259,7 @@ export default function Shell() {
               fleet={fleet}
               onClose={() => setActivePart(null)}
               onOpenLightbox={openLightbox}
+              onProposeSev={row => { setActivePart(null); openFeedback({ carPart: row.carPart, detection: row.detection }) }}
             />
           </aside>
         </>
@@ -249,15 +267,9 @@ export default function Shell() {
 
       {/* ── Overlays ────────────────────────────────────────────── */}
       {showIntro   && <Intro onClose={closeIntro} onStart={() => { closeIntro(); setTab('location') }} />}
-      {showExport  && <ExportModal  data={filtered} onClose={() => setShowExport(false)} />}
+      {showExport  && <ExportModal  data={filtered} fleet={fleet} onClose={() => setShowExport(false)} />}
       {lightbox    && <Lightbox {...lightbox} onClose={() => setLightbox(null)} />}
-      {showFeedback && <FeedbackModal data={data} onClose={() => setShowFeedback(false)} onLineAdded={line => {
-        try {
-          const existing = JSON.parse(localStorage.getItem('dd_local_entries') || '[]')
-          localStorage.setItem('dd_local_entries', JSON.stringify([...existing, line]))
-        } catch {}
-        setShowFeedback(false)
-      }} />}
+      {showFeedback && <FeedbackModal data={data} brand={brand} fleet={fleet} seed={feedbackSeed} onClose={() => setShowFeedback(false)} />}
     </div>
   )
 }

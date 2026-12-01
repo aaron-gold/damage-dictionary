@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react'
 import { SEV, imgUrl } from '../constants'
 import SevBadge from './SevBadge'
-import DotBadge from './DotBadge'
+import DotBadge, { ImpactBadge, impactOf, DOT_TIERS, tierNum } from './DotBadge'
 import { loadAdjust, applyAdjust, defaultAdjust, BRIGHT, CONTRAST } from '../photoAdjust'
 const x = React.createElement
 const { Fragment } = React
@@ -37,33 +37,60 @@ function PhotoAdjust(){
   );
 }
 
-// ══ DETAIL CARD (top of the panel): why it matters first ═══════════════════
-function DetailCard({row,fleet,isDefault}){
+// ══ DETAIL CARD (top of the panel): the three questions, then why it matters ══
+function myProposal(row){
+  try{
+    const all=JSON.parse(localStorage.getItem('dd_feedback')||'[]');
+    return all.filter(f=>f.kind==='sev'&&f.carPart===row.carPart&&f.detection===row.detection).pop()||null;
+  }catch(e){return null;}
+}
+function DetailCard({row,fleet,isDefault,onProposeSev}){
   if(!row)return null;
   const dot=row.dot||{};
+  const sevCfg=SEV[row.sev];
+  const tier=DOT_TIERS[tierNum(dot.regTier)];
   const a=(dot.yardAction||'').toUpperCase();
   const cls=a.includes('HOLD')?'danger':a.includes('PRIORITIZE')?'warning':a.includes('FLAG')?'success':'secondary';
   const line=(label,val,icon)=>val&&val!=='N/A'?x('div',{className:'small mb-2'},x('i',{className:'mdi '+icon+' me-1 text-muted'}),x('span',{className:'fw-semibold'},label+': '),val):null;
+  const prop=myProposal(row);
   return x('div',{className:'pdv-detail p-3 border-bottom'},
-    x('div',{className:'d-flex align-items-center flex-wrap gap-2 mb-2'},
-      x('span',{className:'fw-bold'},row.detection),
-      x(SevBadge,{sev:row.sev,fleet}),
-      x(DotBadge,{tier:dot.regTier,long:true})
+    x('div',{className:'fw-bold mb-2'},row.detection),
+    x('div',{className:'row g-2 mb-3'},
+      x('div',{className:'col-6'},x('div',{className:'axis-box'},
+        x('div',{className:'axis-title'},'Severity · how urgent'),
+        x(SevBadge,{sev:row.sev,fleet}),
+        sevCfg&&x('div',{className:'small text-muted mt-1'},sevCfg.desc)
+      )),
+      x('div',{className:'col-6'},x('div',{className:'axis-box'},
+        x('div',{className:'axis-title'},'DOT status · the regulation'),
+        x(DotBadge,{tier:dot.regTier,long:true}),
+        tier&&x('div',{className:'small text-muted mt-1'},tier.help)
+      ))
     ),
     dot.whyFindIt&&x('div',{className:'mb-3'},
       x('div',{className:'small fw-semibold text-primary mb-1',style:{letterSpacing:'.5px'}},'WHY FIND IT'),
       x('div',null,dot.whyFindIt)
     ),
+    x('div',{className:'d-flex flex-wrap gap-2 align-items-center mb-2'},
+      x('span',{className:'small fw-semibold'},'Impact:'),
+      x(ImpactBadge,{row}),
+      !impactOf(row)&&x('span',{className:'small text-muted'},'Safety / compliance')
+    ),
     dot.yardAction&&x('div',{className:`small mb-2 d-flex gap-2 align-items-start text-${cls}-emphasis`},x('i',{className:'mdi mdi-warehouse'}),x('span',null,x('span',{className:'fw-semibold'},'Yard action: '),dot.yardAction)),
     line('CFR citation',dot.cfr,'mdi-gavel'),
+    line('CSA points',dot.csaPoints,'mdi-chart-line'),
     line('OOS trigger',dot.oosTrigger!=='No CVSA OOS Criteria'?dot.oosTrigger:null,'mdi-close-octagon-outline'),
     line('Fleet impact',dot.fleetImpact,'mdi-cash'),
-    isDefault&&x('div',{className:'small text-muted fst-italic'},'Showing the most severe damage type. Pick another in the list below.')
+    isDefault&&x('div',{className:'small text-muted fst-italic mb-2'},'Showing the most severe damage type. Pick another in the list below.'),
+    x('div',{className:'d-flex align-items-center gap-2 flex-wrap pt-2 border-top'},
+      onProposeSev&&x('button',{className:'btn btn-sm btn-outline-primary',onClick:()=>onProposeSev(row)},x('i',{className:'mdi mdi-scale-balance me-1'}),'Propose a different severity'),
+      prop&&x('span',{className:'small text-muted'},x('i',{className:'mdi mdi-check-circle text-success me-1'}),'You proposed '+prop.proposedSev+' for this')
+    )
   );
 }
 
 // ══ PART DETAIL VIEW ════════════════════════════════════════════════════════
-function PDV({rows,partName,fleet,onClose,onOpenLightbox,initialDet=null}){
+function PDV({rows,partName,fleet,onClose,onOpenLightbox,onProposeSev,initialDet=null}){
   const[selDet,setSelDet]=useState(initialDet);
   const healthyImgs=useMemo(()=>{const seen=new Set(),imgs=[];for(const r of rows)for(const h of r.images.healthy){if(!seen.has(h.path)){seen.add(h.path);imgs.push({...h,det:'Healthy'});}} return imgs;},[rows]);
   const damagedImgs=useMemo(()=>{const imgs=[];for(const r of rows)for(const d of r.images.damaged)imgs.push({...d,det:r.detection});return imgs;},[rows]);
@@ -73,16 +100,16 @@ function PDV({rows,partName,fleet,onClose,onOpenLightbox,initialDet=null}){
   const bySev=useMemo(()=>{const g={'SEV 1':[],'SEV 2':[],'SEV 3':[],'other':[]};for(const r of rows)(g[r.sev]||g['other']).push(r);return g;},[rows]);
   return x(Fragment,null,
     x('div',{className:'d-flex align-items-center px-3 py-2 bg-body border-bottom',style:{position:'sticky',top:0,zIndex:10}},
-      x('button',{className:'btn btn-sm btn-light me-2',onClick:onClose},x('i',{className:'mdi mdi-arrow-left'})),
+      x('button',{className:'btn btn-sm btn-outline-secondary me-2',onClick:onClose},x('i',{className:'mdi mdi-arrow-left'})),
       x('div',{className:'flex-fill'},
         x('div',{className:'fw-semibold'},partName),
         rows[0]&&x('div',{className:'small text-muted'},rows[0].vehicle,' · ',rows[0].category)
       )
     ),
-    x(DetailCard,{row:focusRow,fleet,isDefault:!selDet}),
+    x(DetailCard,{row:focusRow,fleet,isDefault:!selDet,onProposeSev}),
     x('div',{className:'d-flex gap-3 p-3 bg-body-tertiary border-bottom'},
       [
-        [rows.length,'Damage types','text-dark'],
+        [rows.length,'Damage types','text-body-emphasis'],
         [rows.filter(r=>r.images.damaged.length).length,'With examples','text-primary'],
         [rows.filter(r=>r.sev==='SEV 1').length,'SEV 1','text-danger'],
         [damagedImgs.length,'Photos','text-secondary'],

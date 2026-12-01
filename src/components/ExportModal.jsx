@@ -106,8 +106,9 @@ function generateExport(brand, format, rows) {
   setTimeout(() => w.print(), 400)
 }
 
-export default function ExportModal({ data, onClose }) {
-  const [selFleet, setSelFleet] = useState('mvt')
+export default function ExportModal({ data, onClose, fleet }) {
+  // in a customer view only that customer's branding is offered
+  const [selFleet, setSelFleet] = useState(fleet || 'mvt')
   const [format, setFormat]     = useState('pdf')
   const brands  = [DEFAULT_BRAND, ...Object.values(FLEET_BRANDS)]
   const brand   = FLEET_BRANDS[selFleet] || DEFAULT_BRAND
@@ -125,7 +126,7 @@ export default function ExportModal({ data, onClose }) {
         <div className="d-flex align-items-center justify-content-between p-4 pb-3 border-bottom">
           <div>
             <div style={{ fontWeight: 800, fontSize: 16, color: '#111827' }}>Export damage report</div>
-            <div className="text-muted small mt-1">{rows.length} damage types — select fleet to co-brand</div>
+            <div className="text-muted small mt-1">{rows.length} damage types{fleet ? '' : ' — select fleet to co-brand'}</div>
           </div>
           <button className="btn btn-sm btn-light rounded-circle" style={{ width: 30, height: 30, padding: 0 }} onClick={onClose}>
             <i className="mdi mdi-close" />
@@ -136,7 +137,7 @@ export default function ExportModal({ data, onClose }) {
         <div className="p-4 pb-0">
           <div style={{ fontSize: 11, fontWeight: 800, color: '#6b7280', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: 10 }}>Select fleet</div>
           <div className="d-flex flex-column gap-2">
-            {Object.values(FLEET_BRANDS).map(b => (
+            {Object.values(FLEET_BRANDS).filter(b => !fleet || b.id === fleet).map(b => (
               <div
                 key={b.id}
                 onClick={() => setSelFleet(b.id)}

@@ -1,12 +1,28 @@
 import React from 'react'
 
-// DOT tier = what the REGULATIONS say about a defect. It is a separate scale from
-// UVeye's SEV 1/2/3 (how urgently to act), so it gets its own outlined + gavel style.
+// ── Three separate questions about a defect ─────────────────────────────────
+//  SEV    UVeye's urgency rating      (round pill, red/amber/grey)
+//  DOT    the regulatory standing     (square-cornered navy "stamp" with a gavel)
+//  IMPACT what it costs the fleet     (soft tag: MPG, PM, high-cost repair…)
+// They deliberately look different so they are never read as one scale.
+
 export const DOT_TIERS = {
-  1: { label: 'DOT Out-of-Service', short: 'DOT OOS',       cls: 'danger',    help: 'An inspector can pull the vehicle out of service on the spot.' },
-  2: { label: 'DOT Violation',      short: 'DOT Violation', cls: 'warning',   help: 'A citable federal violation, but not an automatic out-of-service.' },
-  3: { label: 'State DOT',          short: 'State DOT',     cls: 'info',      help: 'Enforced by some states only; rules vary by state.' },
-  4: { label: 'Non-DOT',            short: 'Non-DOT',       cls: 'secondary', help: 'Not a DOT item. Fleet or commercial standards only.' },
+  1: {
+    key: 'oos', label: 'DOT Out-of-Service', short: 'DOT OOS',
+    help: 'Meets a CVSA North American Standard Out-of-Service Criteria item. The roadside inspector must place the unit out of service until it is repaired.',
+  },
+  2: {
+    key: 'viol', label: 'DOT Violation', short: 'DOT Violation',
+    help: 'Violates the FMCSRs (49 CFR Parts 393/396) but is not a CVSA out-of-service item. Citable at inspection and scored under the CSA Vehicle Maintenance BASIC.',
+  },
+  3: {
+    key: 'state', label: 'State DOT', short: 'State DOT',
+    help: 'Enforced under state equipment statutes or adopted rules, so it varies by jurisdiction.',
+  },
+  4: {
+    key: 'non', label: 'Non-DOT', short: 'Non-DOT',
+    help: 'No FMCSR or CVSA criterion applies. Driven by fleet policy, OEM spec, lease-return terms or operating cost.',
+  },
 }
 
 export const tierNum = (regTier) => +(String(regTier || '').match(/Tier\s*(\d)/i)?.[1] || 0)
@@ -15,8 +31,34 @@ export default function DotBadge({ tier, long = false }) {
   const t = DOT_TIERS[tierNum(tier)]
   if (!t) return null
   return (
-    <span className={`badge dot-badge border border-${t.cls} text-${t.cls}-emphasis`} title={`${t.label}: ${t.help}`}>
+    <span className={`dot-badge dot-${t.key}`} title={`${t.label}: ${t.help}`}>
       <i className="mdi mdi-gavel" />{long ? t.label : t.short}
+    </span>
+  )
+}
+
+// ── Impact tags (what it costs) ─────────────────────────────────────────────
+const IMPACTS = [
+  { re: /mpg|fuel/i,        key: 'mpg',   label: 'MPG',            icon: 'mdi-gas-station',       help: 'Hurts fuel economy (aerodynamics, tire pressure, drag).' },
+  { re: /pm|early/i,        key: 'pm',    label: 'PM / Early repair', icon: 'mdi-wrench-clock',   help: 'Cheap to fix now, much more expensive if it is left.' },
+  { re: /high.?cost/i,      key: 'cost',  label: 'High-cost repair', icon: 'mdi-cash-multiple',   help: 'A large repair bill if it fails or is missed.' },
+  { re: /driver/i,          key: 'score', label: 'Driver score',   icon: 'mdi-steering',          help: 'Affects driver scorecards and coaching.' },
+  { re: /lease/i,           key: 'lease', label: 'Lease return',   icon: 'mdi-file-document-outline', help: 'Chargeback risk when a unit is returned.' },
+]
+// DOT/safety impacts are already shown by the DOT badge, so they get no tag here.
+export function impactOf(row) {
+  const raw = row?.dot?.recImpact || row?.impact || ''
+  if (/dot|safty|safety|state/i.test(raw) && !/mpg/i.test(raw)) return null
+  return IMPACTS.find((i) => i.re.test(raw)) || null
+}
+export const IMPACT_LIST = IMPACTS
+
+export function ImpactBadge({ row }) {
+  const i = impactOf(row)
+  if (!i) return null
+  return (
+    <span className={`impact-badge impact-${i.key}`} title={`${i.label}: ${i.help}`}>
+      <i className={`mdi ${i.icon}`} />{i.label}
     </span>
   )
 }

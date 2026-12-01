@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react'
 import { SEV, imgUrl } from '../constants'
 import SevBadge from './SevBadge'
-import DotBadge from './DotBadge'
+import DotBadge, { ImpactBadge, tierNum } from './DotBadge'
 const x = React.createElement
 const { Fragment } = React
 
@@ -10,6 +10,7 @@ function DamageLines({data,fleet,onSelectPart}){
   const[expanded,setExpanded]=useState({});
   const sorted=useMemo(()=>[...data].sort((a,b)=>{
     const{col,dir}=sort,va=a[col]||'',vb=b[col]||'';
+    if(col==='dot'){return((tierNum(a.dot?.regTier)||9)-(tierNum(b.dot?.regTier)||9))*dir;}
     if(col==='sev'){const si={'SEV 1':1,'SEV 2':2,'SEV 3':3,'':4};return(si[va]||4)-(si[vb]||4);}
     return va.localeCompare(vb)*dir;
   }),[data,sort]);
@@ -39,6 +40,7 @@ function DamageLines({data,fleet,onSelectPart}){
     x('div',{className:'d-flex align-items-center gap-2 mb-3 mt-1 flex-wrap'},
       x('span',{className:'small text-muted me-1'},'Sort:'),
       x(SortBtn,{k:'sev',l:'Severity'}),
+      x(SortBtn,{k:'dot',l:'DOT status'}),
       x(SortBtn,{k:'carPart',l:'Car Part'}),
       x(SortBtn,{k:'category',l:'Category'}),
       x(SortBtn,{k:'vehicle',l:'Vehicle'}),
@@ -63,7 +65,8 @@ function DamageLines({data,fleet,onSelectPart}){
                   x('span',{className:'text-muted small'},'·'),
                   x('span',{className:'small'},row.detection),
                   x(SevBadge,{sev:row.sev,fleet}),
-                  x(DotBadge,{tier:dot.regTier})
+                  x(DotBadge,{tier:dot.regTier}),
+                  x(ImpactBadge,{row})
                 ),
                 // ── Why find it (always visible) ──
                 dot.whyFindIt&&x('div',{className:'small text-muted text-truncate',style:{maxWidth:'100%'}},

@@ -72,3 +72,7 @@ export const DEFAULT_BRAND = {
 }
 
 // Diagram zones/outlines now live in src/layout (SVG shapes) + src/zoneMap.js (shape → catalog part).
+
+// Where "Propose a severity" feedback is sent. Leave blank until a UVeye mailbox is
+// chosen: with an empty value the feedback dialog offers Copy / Download instead.
+export const FEEDBACK_EMAIL = ''

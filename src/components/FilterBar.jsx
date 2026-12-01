@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react'
+import { DOT_TIERS, tierNum } from './DotBadge'
 
 export default function FilterBar({ data, filters, setFilters, totalVisible }) {
   const sevCounts = useMemo(() => {
@@ -9,6 +10,11 @@ export default function FilterBar({ data, filters, setFilters, totalVisible }) {
   const categories = useMemo(() => {
     if (!data) return []
     return [...new Set(data.map(r => r.category))].filter(Boolean).sort()
+  }, [data])
+
+  const dotCounts = useMemo(() => {
+    if (!data) return {}
+    return data.reduce((acc, r) => { const t = tierNum(r.dot?.regTier); if (t) acc[t] = (acc[t] || 0) + 1; return acc }, {})
   }, [data])
 
   const withExCount = useMemo(() => data?.filter(r => r.images.damaged.length > 0).length || 0, [data])
@@ -28,7 +34,7 @@ export default function FilterBar({ data, filters, setFilters, totalVisible }) {
   ]
 
   return (
-    <div className="d-flex align-items-center gap-2 px-4 py-2 bg-white border-bottom flex-wrap">
+    <div className="d-flex align-items-center gap-2 px-4 py-2 bg-body border-bottom flex-wrap">
       <input
         type="text"
         className="form-control form-control-sm"
@@ -53,6 +59,17 @@ export default function FilterBar({ data, filters, setFilters, totalVisible }) {
           {sev} &nbsp;{sevCounts[sev] || 0}
         </button>
       ))}
+
+      <select
+        className="form-select form-select-sm"
+        style={{ width: 170 }}
+        value={filters.dot}
+        onChange={e => setFilters(f => ({ ...f, dot: e.target.value }))}
+        title="Filter by DOT status (the regulation), separate from severity"
+      >
+        <option value="">DOT status: all</option>
+        {Object.entries(DOT_TIERS).map(([n, t]) => <option key={n} value={n}>{t.short} ({dotCounts[n] || 0})</option>)}
+      </select>
 
       <select
         className="form-select form-select-sm"
