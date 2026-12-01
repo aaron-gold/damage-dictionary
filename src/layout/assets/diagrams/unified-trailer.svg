@@ -1,0 +1,37 @@
+<svg width="969" height="155" viewBox="0 0 969 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="unified-trailer">
+<path id="top-left-rail" d="M26.5 19.5H345L346 18.5V15.5L344.5 14H28.5L26.5 16.5V19.5Z" stroke="currentColor"/>
+<path id="top-right-rail" d="M786 19.5H467.5L466.5 18.5V15.5L468 14H784L786 16.5V19.5Z" stroke="currentColor"/>
+<path id="front-vertical-left-rail" d="M28 15H36.5V98.5L27 98L26 94L26.5 17L28 15Z" stroke="currentColor"/>
+<path id="front-vertical-right-rail" d="M784.5 15H776V98.5L785.5 98L786.5 94L786 17L784.5 15Z" stroke="currentColor"/>
+<path id="bottom-left-rail" d="M37 95.5V99L54 100L341 99V95.5H37Z" stroke="currentColor"/>
+<path id="bottom-right-rail" d="M776 95.5V99L759 100L472 99V95.5H776Z" stroke="currentColor"/>
+<path id="rear-vertical-left-rail" d="M341 103.5H344.5L345 101.5V14.5H340.5L341 103.5Z" stroke="currentColor"/>
+<path id="rear-vertical-right-rail" d="M471.5 103.5H468L467.5 101.5V14.5H472L471.5 103.5Z" stroke="currentColor"/>
+<path id="left-aerokit" d="M94.5 100.5L108.5 121.5L110 123L111.5 124.5L114 125L255.5 127L256.5 125.5L257 123.5L257.5 120.5L258 116.5L259 113L260 110L261 107.5L262 106L263.5 103.5L265.5 101.5L268.5 99.5L94.5 100.5Z" stroke="currentColor"/>
+<path id="right-aerokit" d="M717.5 100.5L703.5 121.5L702 123L700.5 124.5L698 125L556.5 127L555.5 125.5L555 123.5L554.5 120.5L554 116.5L553 113L552 110L551 107.5L550 106L548.5 103.5L546.5 101.5L543.5 99.5L717.5 100.5Z" stroke="currentColor"/>
+<path id="left-trailer" d="M37 20V95.5H341V20H37Z" stroke="currentColor"/>
+<path id="right-trailer" d="M776 20V95.5H472V20H776Z" stroke="currentColor"/>
+<path id="landingear" d="M76 100.5L83 112.5L84 115.5V130.5L83.5 132.5L82 134H91.5L90.5 132.5L89.5 130.5V120.5L90.5 116L95 112.5L93.5 110.5L90 113V107.5H92L87 100.5H76ZM76 100.5H75.5" stroke="currentColor"/>
+<path id="landingear_2" d="M736.5 100.5L729.5 112.5L728.5 115.5V130.5L729 132.5L730.5 134H721L722 132.5L723 130.5V120.5L722 116L717.5 112.5L719 110.5L722.5 113V107.5H720.5L725.5 100.5H736.5ZM736.5 100.5H737" stroke="currentColor"/>
+<path id="left-front-tire" d="M277.5 101C287.165 101 295 108.611 295 118C295 127.389 287.165 135 277.5 135C267.835 135 260 127.389 260 118C260 108.611 267.835 101 277.5 101ZM278 108C272.477 108 268 112.477 268 118C268 123.523 272.477 128 278 128C283.523 128 288 123.523 288 118C288 112.477 283.523 108 278 108Z" fill="#D9D9D9"/>
+<path id="right-raer-tire" d="M495.5 101C505.165 101 513 108.611 513 118C513 127.389 505.165 135 495.5 135C485.835 135 478 127.389 478 118C478 108.611 485.835 101 495.5 101ZM496 108C490.477 108 486 112.477 486 118C486 123.523 490.477 128 496 128C501.523 128 506 123.523 506 118C506 112.477 501.523 108 496 108Z" fill="#D9D9D9"/>
+<path id="right-front-tire" d="M533.5 102C543.165 102 551 109.611 551 119C551 128.389 543.165 136 533.5 136C523.835 136 516 128.389 516 119C516 109.611 523.835 102 533.5 102ZM534 109C528.477 109 524 113.477 524 119C524 124.523 528.477 129 534 129C539.523 129 544 124.523 544 119C544 113.477 539.523 109 534 109Z" fill="#D9D9D9"/>
+<path id="left-rear-tire" d="M315.5 101C325.165 101 333 108.611 333 118C333 127.389 325.165 135 315.5 135C305.835 135 298 127.389 298 118C298 108.611 305.835 101 315.5 101ZM316 108C310.477 108 306 112.477 306 118C306 123.523 310.477 128 316 128C321.523 128 326 123.523 326 118C326 112.477 321.523 108 316 108Z" fill="#D9D9D9"/>
+<path id="front-trailer" d="M367.5 20V96H449V19.5L367.5 20Z" stroke="currentColor"/>
+<path id="top-rail" d="M362 15.5L363 14.5H453.5L455 15.5V19.5L362 19V15.5Z" stroke="currentColor"/>
+<path id="front-vertical-right-rail_2" d="M361.5 19.5H367V99.8795H362.162L361.5 99.5V19.5Z" stroke="currentColor"/>
+<path id="front-vertical-left-rail_2" d="M449 20H455V98.5L454.5 99.5H449.5L449 20Z" stroke="currentColor"/>
+<path id="fron-bottom-rail" d="M367 99.5H449V96.5H367V99.5Z" stroke="currentColor"/>
+<path id="landinggear" d="M376 100H440V102L437.5 105.5L437 121L436.507 122V130.294L438 132.5L439 133.5V134.5H429.5V133.5L431 132L432 130.5V121.5V118.5L418.5 110H398.5L385 118.5V121.5H384.5V130.5L386 132.5L386.5 133L387 134.5H377V133.5L379.5 130.5V121.5L379 120.5L379.5 106.5L376 100Z" stroke="currentColor"/>
+<circle id="left-front-rim" cx="278" cy="118" r="10" fill="#D9D9D9"/>
+<circle id="left-rear-rim" cx="316" cy="118" r="10" fill="#D9D9D9"/>
+<circle id="right-rear-rim" cx="496" cy="118" r="10" fill="#D9D9D9"/>
+<circle id="right-front-rim" cx="534" cy="119" r="10" fill="#D9D9D9"/>
+<path id="left-rear-door" d="M853.5 29.5H894V107H853.5V29.5Z" stroke="currentColor"/>
+<path id="right-rear-door" d="M894 107H934V29.5H894V107Z" stroke="currentColor"/>
+<path id="dot-bumper" d="M873 116V128.5H866V131.5H921.5V128.5H915V116H911V128.5H877V116H873Z" stroke="currentColor"/>
+<path id="right-mudflap-bracket" d="M852.5 117.5H871V119H852.5V117.5Z" stroke="currentColor"/>
+<path id="left-mudflap-bracket" d="M935 117.5H916.5V119H935V117.5Z" stroke="currentColor"/>
+</g>
+</svg>
