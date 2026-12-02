@@ -9,19 +9,22 @@ export const IMG_BASE =
   'https://raw.githubusercontent.com/Aaron-gold/truck-catalog-images/main/images/'
 
 // encodeURI handles spaces and other special characters in filenames
-export const imgUrl = (path) => (path ? IMG_BASE + encodeURI(path).replace(/#/g, '%23') : null)
+export const imgUrl = (path) =>
+  !path ? null
+  : /^(data:|https?:)/i.test(path) ? path            // ground truth images added in edit mode
+  : IMG_BASE + encodeURI(path).replace(/#/g, '%23')
 
 // ── Severity config ───────────────────────────────────────────────────────────
 export const SEV = {
-  'SEV 1': { cls: 'danger',    int: 'Ground it',    cust: 'Grounding',          desc: 'Safety, compliance or out-of-service risk',      action: "Don't dispatch until it's fixed." },
-  'SEV 2': { cls: 'warning',   int: 'Schedule PM',  cust: 'High impact',        desc: 'Significant issue, not immediately dangerous',    action: 'Schedule preventive maintenance soon.' },
-  'SEV 3': { cls: 'secondary', int: 'Next service', cust: 'Cosmetic & condition',desc: 'Minor, cosmetic or condition tracking',           action: 'Fix during regular maintenance.' },
+  'SEV 1': { cls: 'danger',    int: 'Ground it',    cust: 'Grounding',           desc: 'Safety or compliance risk: DOT out-of-service and violation items, fluid and fire hazards, wheel-end failures.', action: "Hold for repair before dispatch." },
+  'SEV 2': { cls: 'warning',   int: 'Schedule PM',  cust: 'High impact',         desc: "Not an immediate stop, but it costs you: fuel (MPG) from aero and fairing damage, bigger repair bills if left, PM items due, and DOT violations that aren't out-of-service.", action: 'Schedule the repair soon.' },
+  'SEV 3': { cls: 'secondary', int: 'Next service', cust: 'Cosmetic & condition', desc: 'Panel dents, scratches and wear. Mostly affects driver score and lease-return chargebacks.', action: 'Fix at the next regular service.' },
 }
 
 export const SEV_CFG = {
-  'SEV 1': { cls: 'danger',    action: 'Ground it',    desc: 'Safety, compliance or out-of-service risk', advice: "Don't dispatch until it's fixed.",        typical: 'Tire damage and low tread, ABS and brake warnings, air and underbody leaks, windshield cracks, lights.' },
-  'SEV 2': { cls: 'warning',   action: 'Schedule PM',  desc: 'Significant issue',                         advice: 'Highly recommended to schedule preventive maintenance.', typical: 'Marginal tread, aero kits, IFTA sticker, vents, items due for service.' },
-  'SEV 3': { cls: 'secondary', action: 'Next service', desc: 'Minor issue',                               advice: 'Fix during regular maintenance.',           typical: 'Body dents, bends and scratches, cosmetic items.' },
+  'SEV 1': { cls: 'danger',    action: 'Ground it',    desc: 'Safety or compliance risk', advice: 'Hold for repair before dispatch.',                              typical: 'DOT out-of-service and violation items: tire damage and tread, ABS and brake warnings, air and fluid leaks, wheel-end, windshield, lights.' },
+  'SEV 2': { cls: 'warning',   action: 'Schedule PM',  desc: 'Costs you money',           advice: 'Schedule the repair soon, before it grows or costs more.',        typical: 'Fuel (MPG) losses from aero kits, skirts and fairings, repairs that get expensive if left, PM items due, DOT violations that are not out-of-service.' },
+  'SEV 3': { cls: 'secondary', action: 'Next service', desc: 'Cosmetic and condition',    advice: 'Fix during regular maintenance.',                                typical: 'Body dents, bends and scratches, cosmetic wear: mostly driver score and lease-return chargebacks.' },
 }
 
 

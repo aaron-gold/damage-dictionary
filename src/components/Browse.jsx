@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react'
 import { SEV, imgUrl } from '../constants'
+import GtSlots from './GtSlots'
 const x = React.createElement
 const { Fragment } = React
 
@@ -37,9 +38,12 @@ function Browse({data,fleet,onSelectPart,onOpenLightbox}){
                 :x('div',{className:'d-flex align-items-center justify-content-center w-100 h-100 text-muted'},x('i',{className:'mdi mdi-image-off-outline fs-3'})),
               cfg&&x('span',{className:`position-absolute top-0 start-0 m-2 badge bg-${cfg.cls}-subtle text-${cfg.cls}-emphasis border border-${cfg.cls}-subtle`},fleet?cfg.cust:worstSev)
             ),
-            x('div',{className:'card-body py-2 px-3'},
-              x('div',{className:'fw-semibold small text-truncate'},part),
-              x('div',{className:'small text-muted'},detCount+' type'+(detCount!==1?'s':''))
+            x('div',{className:'card-body py-2 px-3 d-flex align-items-center gap-2'},
+              x('div',{className:'flex-fill',style:{minWidth:0}},
+                x('div',{className:'fw-semibold small text-truncate'},part),
+                x('div',{className:'small text-muted'},detCount+' type'+(detCount!==1?'s':''))
+              ),
+              x(GtSlots,{size:'sm',healthy:rows.flatMap(r=>r.images.healthy),damaged:rows.flatMap(r=>r.images.damaged)})
             ),
             x('div',{className:'card-footer bg-transparent border-top d-flex align-items-center justify-content-between py-1 px-3'},
               x('span',{className:'badge bg-secondary-subtle text-secondary small'},vehicle),

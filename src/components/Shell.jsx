@@ -10,7 +10,8 @@ import Browse from './Browse'
 import Coverage from './Coverage'
 import PDV from './PDV'
 import Lightbox from './Lightbox'
-import FeedbackModal from './FeedbackModal'
+import EditBar from './EditBar'
+import { EditContext, useProposals } from '../edit'
 import ExportModal from './ExportModal'
 import TabErrorBoundary from './TabErrorBoundary'
 import Intro from './Intro'
@@ -32,14 +33,14 @@ const TAB_TITLES = {
 
 export default function Shell() {
   const { brand, fleet } = useFleet()
-  const { data, error, loading } = useData()
+  const { data: rawData, error, loading } = useData()
+  // edit mode: proposed severity changes + new lines, layered over the catalog
+  const edit = useProposals(fleet, fleet ? brand.name : 'General')
+  const data = useMemo(() => (rawData ? edit.apply(rawData) : rawData), [rawData, edit.apply])
 
   const [tab, setTab]           = useState('overview')
   const [activePart, setActivePart] = useState(null)
   const [lightbox, setLightbox] = useState(null)
-  const [showFeedback, setShowFeedback] = useState(false)
-  const [feedbackSeed, setFeedbackSeed]   = useState(null)
-  const openFeedback = (seed = null) => { setFeedbackSeed(seed); setShowFeedback(true) }
   const [showExport, setShowExport]     = useState(false)
   const [showIntro, setShowIntro]       = useState(() => {
     try { return localStorage.getItem('dd_intro_seen') !== '1' } catch { return true }
@@ -114,6 +115,7 @@ export default function Shell() {
   const totalVisible = filtered.length
 
   return (
+    <EditContext.Provider value={edit}>
     <div className="d-flex dd-shell">
 
       {/* ── Sidebar ─────────────────────────────────────────────── */}
@@ -164,11 +166,6 @@ export default function Shell() {
             <i className={`mdi ${darkMode ? 'mdi-weather-sunny' : 'mdi-moon-waning-crescent'}`} />
             {darkMode ? 'Light mode' : 'Dark mode'}
           </button>
-          <button onClick={() => openFeedback()}
-            className="dd-nav-btn sm">
-            <i className="mdi mdi-message-plus-outline" />
-            Submit feedback
-          </button>
           {/* share links are internal-only: a customer view must not show other customers */}
           {!fleet && (
             <>
@@ -196,11 +193,19 @@ export default function Shell() {
             <div className="dd-topbar-title">{TAB_TITLES[tab]}</div>
             <div className="dd-topbar-sub">{totalVisible} damage types{tab !== 'overview' && <span className="dd-hint ms-2"><i className="mdi mdi-gesture-tap me-1" />Click any item to open its detail panel</span>}</div>
           </div>
-          <button onClick={() => setShowExport(true)}
-            className="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1">
-            <i className="mdi mdi-download" />
-            Export
-          </button>
+          <div className="d-flex align-items-center gap-3">
+            <div className="form-check form-switch m-0 d-flex align-items-center gap-2" title="Propose severity changes and add damage lines">
+              <input className="form-check-input m-0" type="checkbox" role="switch" id="edit-mode-switch" checked={edit.editMode} onChange={e => edit.setEditMode(e.target.checked)} />
+              <label className="form-check-label small fw-semibold text-nowrap" htmlFor="edit-mode-switch" style={{ cursor: 'pointer' }}>
+                <i className="mdi mdi-pencil-outline me-1" />Edit mode
+              </label>
+            </div>
+            <button onClick={() => setShowExport(true)}
+              className="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1">
+              <i className="mdi mdi-download" />
+              Export
+            </button>
+          </div>
         </div>
 
         {/* Filter bar */}
@@ -218,6 +223,24 @@ export default function Shell() {
             <div className="alert alert-danger mt-3">
               <i className="mdi mdi-alert-circle me-2" />
               Failed to load catalog: {error}
+            </div>
+          )}
+          {data && edit.editMode && (
+            <div className="alert alert-primary d-flex align-items-center gap-2 flex-wrap py-2 mb-3">
+              <i className="mdi mdi-pencil-circle fs-5" />
+              <div className="flex-fill small">
+                <b>Edit mode is on.</b>{' '}<span className="badge bg-primary text-white me-1">{edit.isGeneral ? 'Changes apply to ALL customers' : `Changes apply to ${brand.name} only`}</span>
+                {['lines', 'parts', 'coverage'].includes(tab)
+                  ? 'Click a severity (1, 2, 3) to propose a change, or add a line.'
+                  : 'Open one of these tabs to edit:'}
+              </div>
+              {!['lines', 'parts', 'coverage'].includes(tab) && (
+                <>
+                  <button className="btn btn-sm btn-primary" onClick={() => setTab('lines')}>Damage Lines</button>
+                  <button className="btn btn-sm btn-outline-primary" onClick={() => setTab('parts')}>Car Parts</button>
+                  <button className="btn btn-sm btn-outline-primary" onClick={() => setTab('coverage')}>Coverage</button>
+                </>
+              )}
             </div>
           )}
           {data && tab === 'overview' && (
@@ -243,6 +266,7 @@ export default function Shell() {
               {tab === 'coverage'  && <Coverage  data={data} />}
             </TabErrorBoundary>
           )}
+          {edit.editMode && <div style={{ height: 96 }} />}
         </div>
       </div>
 
@@ -259,7 +283,6 @@ export default function Shell() {
               fleet={fleet}
               onClose={() => setActivePart(null)}
               onOpenLightbox={openLightbox}
-              onProposeSev={row => { setActivePart(null); openFeedback({ carPart: row.carPart, detection: row.detection }) }}
             />
           </aside>
         </>
@@ -269,8 +292,9 @@ export default function Shell() {
       {showIntro   && <Intro onClose={closeIntro} onStart={() => { closeIntro(); setTab('location') }} />}
       {showExport  && <ExportModal  data={filtered} fleet={fleet} onClose={() => setShowExport(false)} />}
       {lightbox    && <Lightbox {...lightbox} onClose={() => setLightbox(null)} />}
-      {showFeedback && <FeedbackModal data={data} brand={brand} fleet={fleet} seed={feedbackSeed} onClose={() => setShowFeedback(false)} />}
+      <EditBar />
     </div>
+    </EditContext.Provider>
   )
 }
 // shareable links added via sidebar — no changes needed, links are /#/fleet/mvt etc

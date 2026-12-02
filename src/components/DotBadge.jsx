@@ -9,19 +9,19 @@ import React from 'react'
 export const DOT_TIERS = {
   1: {
     key: 'oos', label: 'DOT Out-of-Service', short: 'DOT OOS',
-    help: 'Meets a CVSA North American Standard Out-of-Service Criteria item. The roadside inspector must place the unit out of service until it is repaired.',
+    help: "Out-of-service defect (CVSA OOS criteria). If an inspector finds it at roadside, the truck or trailer can't move until it's repaired. Hold at the gate and repair before dispatch.",
   },
   2: {
     key: 'viol', label: 'DOT Violation', short: 'DOT Violation',
-    help: 'Violates the FMCSRs (49 CFR Parts 393/396) but is not a CVSA out-of-service item. Citable at inspection and scored under the CSA Vehicle Maintenance BASIC.',
+    help: 'Citable FMCSR defect (49 CFR 393/396) but not an OOS item. Adds CSA Vehicle Maintenance points to your carrier score and shows up on DVIRs and annual inspections. Fix before dispatch.',
   },
   3: {
     key: 'state', label: 'State DOT', short: 'State DOT',
-    help: 'Enforced under state equipment statutes or adopted rules, so it varies by jurisdiction.',
+    help: 'Enforced by some states only (plates, IFTA decals, mud flaps). Shows up at scales and ports of entry, and the rules vary by state, so check your lanes.',
   },
   4: {
     key: 'non', label: 'Non-DOT', short: 'Non-DOT',
-    help: 'No FMCSR or CVSA criterion applies. Driven by fleet policy, OEM spec, lease-return terms or operating cost.',
+    help: 'No federal or state rule. It still costs you: PM, MPG, lease-return chargebacks or driver score. Handle it in your own PM program.',
   },
 }
 

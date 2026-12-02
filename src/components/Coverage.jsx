@@ -1,9 +1,14 @@
 import React, { useState, useMemo } from 'react'
 import { imgUrl } from '../constants'
-import SevBadge from './SevBadge'
+import SevEdit from './SevEdit'
+import AddLine from './AddLine'
+import LinkCell from './LinkCell'
+import { useEdit } from '../edit'
 const x = React.createElement
 
 function Coverage({ data }) {
+  const edit = useEdit()
+  const [adding, setAdding] = useState(false)
   const [sort, setSort] = useState({ col: 'sev', dir: 1 })
   const [filter, setFilter] = useState('all')
 
@@ -11,16 +16,16 @@ function Coverage({ data }) {
     let r = data || []
     if (filter === 'no-photos') r = r.filter(d => d.images.damaged.length === 0)
     if (filter === 'has-photos') r = r.filter(d => d.images.damaged.length > 0)
-    if (filter === 'no-link')    r = r.filter(d => !d.scanLink)
+    if (filter === 'no-link')    r = r.filter(d => !(d.scanLinks && d.scanLinks.length))
     return [...r].sort((a, b) => {
       const si = { 'SEV 1': 1, 'SEV 2': 2, 'SEV 3': 3 }
-      if (sort.col === 'sev') return ((si[a.sev] || 4) - (si[b.sev] || 4)) * sort.dir
+      if (sort.col === 'sev') { const k = r => (r._new ? 0 : (si[r._origSev || r.sev] || 4)); return (k(a) - k(b)) * sort.dir }
       return ((a[sort.col] || '') > (b[sort.col] || '') ? 1 : -1) * sort.dir
     })
   }, [data, sort, filter])
 
   const withPhotos = (data || []).filter(r => r.images.damaged.length > 0).length
-  const withLink   = (data || []).filter(r => r.scanLink).length
+  const withLink   = (data || []).filter(r => r.scanLinks && r.scanLinks.length).length
   const total      = (data || []).length
 
   function Th({ k, l }) {
@@ -32,6 +37,9 @@ function Coverage({ data }) {
   }
 
   return x('div', { className: 'py-3' },
+    edit?.editMode && x('div', { className: 'mb-3' }, adding
+      ? x(AddLine, { data: data || [], onDone: () => setAdding(false) })
+      : x('button', { className: 'btn btn-sm btn-primary', onClick: () => setAdding(true) }, x('i', { className: 'mdi mdi-plus me-1' }), 'Add a damage line')),
     x('div', { className: 'd-flex align-items-center justify-content-between mb-3 flex-wrap gap-2' },
       x('div', { className: 'd-flex gap-3' },
         x('div', { className: 'text-center' },
@@ -74,12 +82,12 @@ function Coverage({ data }) {
             x('tbody', null,
               rows.map((row, i) =>
                 x('tr', {
-                  key: i,
+                  key: row.id || i,
                   className: row.images.damaged.length === 0 ? 'table-warning' : ''
                 },
                   x('td', null, x('span', { className: 'fw-semibold' }, row.carPart)),
                   x('td', null, row.detection),
-                  x('td', null, x(SevBadge, { sev: row.sev })),
+                  x('td', null, x(SevEdit, { row })),
                   x('td', { className: 'text-muted small' }, row.category),
                   x('td', null,
                     row.images.damaged.length > 0
@@ -88,12 +96,7 @@ function Coverage({ data }) {
                           row.images.damaged.length)
                       : x('span', { className: 'badge bg-warning-subtle text-warning-emphasis' }, 'Missing')
                   ),
-                  x('td', null,
-                    row.scanLink
-                      ? x('a', { href: row.scanLink, target: '_blank', className: 'btn btn-sm btn-outline-primary py-0' },
-                          x('i', { className: 'mdi mdi-open-in-new me-1' }), 'View')
-                      : x('span', { className: 'text-muted small' }, '—')
-                  )
+                  x('td', null, x(LinkCell, { row }))
                 )
               )
             )

@@ -295,3 +295,22 @@ h6, .h6 { font-size: 0.75rem; }
 .intro-more summary::after { content: '+'; font-size: 18px; line-height: 1; color: var(--bs-secondary-color); }
 .intro-more[open] summary::after { content: '\2212'; }
 .intro-more[open] summary { margin-bottom: 8px; }
+
+/* ── Edit mode ──────────────────────────────────────────────────────────── */
+.sev-seg { min-width: 30px; font-weight: 700; }
+.edit-bar {
+  position: fixed; bottom: 16px; left: calc(var(--lb-sidebar-w) + 24px); right: 24px; z-index: 1030;
+  background: var(--lb-surface); border-radius: 12px; padding: 10px 14px;
+  box-shadow: 0 0 0 2px var(--bs-primary), 0 12px 32px rgba(16,24,40,.22);
+}
+.edit-bar-list { max-height: 220px; overflow-y: auto; border-bottom: 1px solid var(--bs-border-color); margin-bottom: 8px; padding-bottom: 6px; }
+
+/* ── Combobox (search or add) ───────────────────────────────────────────── */
+.dd-combo { position: relative; }
+.dd-combo .form-control { padding-right: 24px; }
+.dd-combo-caret { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--bs-secondary-color); }
+.dd-combo-list { position: absolute; z-index: 1060; left: 0; right: 0; top: calc(100% + 2px); max-height: 240px; overflow-y: auto;
+  background: var(--lb-surface); border: 1px solid var(--bs-border-color); border-radius: 8px; box-shadow: 0 8px 24px rgba(16,24,40,.18); }
+.dd-combo-item { padding: 6px 10px; font-size: 13px; cursor: pointer; }
+.dd-combo-item.active { background: var(--bs-primary-bg-subtle, #e0e2fb); }
+.dd-combo-new { color: var(--bs-primary); font-weight: 600; border-top: 1px solid var(--bs-border-color); }

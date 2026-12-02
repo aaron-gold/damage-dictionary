@@ -3,6 +3,7 @@ import { imgUrl } from '../constants'
 import { MAPS, VEHICLE_FILTER, baseId, rowMatches } from '../zoneMap'
 import SevBadge from './SevBadge'
 import DotBadge from './DotBadge'
+import GtSlots from './GtSlots'
 
 // Precise per-part outlines + matching drawings live in src/layout/assets/diagrams
 import truckSidesSvg from '../layout/assets/diagrams/truck-unified.svg?raw'
@@ -196,13 +197,13 @@ export default function Location({ data, fleet, onSelectPart }) {
               </div>
               <div style={{ maxHeight: 520, overflowY: 'auto' }}>
                 {selPart && selPartRows.length > 0 ? selPartRows.map((row, i) => {
-                  const thumb = row.images.damaged[0] || row.images.healthy[0]
                   return (
                     <div key={i} className="d-flex align-items-center gap-2 px-3 py-2 border-bottom" style={{ cursor: 'pointer' }}
                       onClick={() => onSelectPart(row.carPart, row.detection)}>
                       <div style={{ width: 44, height: 30, borderRadius: 3, overflow: 'hidden', background: 'var(--bs-gray-200)', flexShrink: 0 }}>
-                        {thumb && <img className="dd-photo" src={imgUrl(thumb.path)} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />}
+                        {(() => { const t = row.images.damaged.find((i) => !i.gt) || row.images.healthy.find((i) => !i.gt); return t && <img className="dd-photo" src={imgUrl(t.path)} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /> })()}
                       </div>
+                      <GtSlots size="sm" healthy={row.images.healthy} damaged={row.images.damaged} />
                       <div className="flex-fill small">
                         <div className="fw-semibold text-truncate">{row.detection}</div>
                         {row.images.damaged.length > 0 && <div className="text-primary" style={{ fontSize: 10 }}>{row.images.damaged.length} photo{row.images.damaged.length !== 1 ? 's' : ''}</div>}

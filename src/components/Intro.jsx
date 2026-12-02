@@ -1,5 +1,6 @@
 import React from 'react'
 import SevBadge from './SevBadge'
+import { SEV } from '../constants'
 import DotBadge, { ImpactBadge, DOT_TIERS, IMPACT_LIST } from './DotBadge'
 
 // Customer-facing "what is this?". Short on purpose: the essentials on one screen,
@@ -56,22 +57,22 @@ export default function Intro({ onClose, onStart }) {
           <details className="intro-more">
             <summary>Severity levels</summary>
             <ul className="small text-muted ps-3 mb-0">
-              <li><b>SEV 1 · Grounding.</b> Safety, compliance or out-of-service risk. Keep the unit off the road until fixed.</li>
-              <li><b>SEV 2 · High impact.</b> Significant but not immediately dangerous. Schedule the repair soon.</li>
-              <li><b>SEV 3 · Cosmetic &amp; condition.</b> Minor wear. Fix at the next regular service.</li>
+              {['SEV 1', 'SEV 2', 'SEV 3'].map((k) => (
+                <li key={k}><b>{k} · {SEV[k].cust}.</b> {SEV[k].desc} {SEV[k].action}</li>
+              ))}
             </ul>
           </details>
 
           <details className="intro-more">
-            <summary>DOT status, in regulator terms</summary>
+            <summary>DOT status: what it means in the shop</summary>
             <ul className="small text-muted ps-3 mb-2">
               {Object.entries(DOT_TIERS).map(([n, t]) => (
                 <li key={n}><b>Tier {n} · {t.label.replace('DOT ', '')}.</b> {t.help}</li>
               ))}
             </ul>
             <div className="small text-muted">
-              <b>SEV 1 but not a federal DOT item:</b> a missing Hood Mirror or Grille, an ATIS hose, broken landing legs (Non-DOT),
-              or a missing license plate, IFTA decal or mud flap (State DOT).
+              <b>SEV 1 but not a federal DOT item:</b> a missing hood mirror or grille, an ATIS hose, broken landing legs (Non-DOT),
+              or a missing plate, IFTA decal or mud flap (State DOT).
             </div>
           </details>
 
@@ -83,7 +84,7 @@ export default function Intro({ onClose, onStart }) {
           </details>
 
           <div className="d-flex align-items-center justify-content-between gap-3">
-            <span className="small text-muted">Reopen anytime from <b>About this tool</b>.</span>
+            <span className="small text-muted">Disagree with a severity? Turn on <b>Edit mode</b> to propose a change.</span>
             <button className="btn btn-primary" onClick={onStart}>Start exploring</button>
           </div>
         </div>

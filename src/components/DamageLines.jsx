@@ -2,16 +2,23 @@ import React, { useState, useMemo } from 'react'
 import { SEV, imgUrl } from '../constants'
 import SevBadge from './SevBadge'
 import DotBadge, { ImpactBadge, tierNum } from './DotBadge'
+import SevEdit from './SevEdit'
+import AddLine from './AddLine'
+import GtSlots from './GtSlots'
+import { useEdit } from '../edit'
 const x = React.createElement
 const { Fragment } = React
 
 function DamageLines({data,fleet,onSelectPart}){
+  const edit=useEdit();
+  const[adding,setAdding]=useState(false);
+  const partHealthy=useMemo(()=>{const m={};for(const r of data){const g=r.images.healthy.filter(i=>i.gt);if(g.length&&!m[r.carPart])m[r.carPart]=g;}return m;},[data]);
   const[sort,setSort]=useState({col:'sev',dir:1});
   const[expanded,setExpanded]=useState({});
   const sorted=useMemo(()=>[...data].sort((a,b)=>{
     const{col,dir}=sort,va=a[col]||'',vb=b[col]||'';
     if(col==='dot'){return((tierNum(a.dot?.regTier)||9)-(tierNum(b.dot?.regTier)||9))*dir;}
-    if(col==='sev'){const si={'SEV 1':1,'SEV 2':2,'SEV 3':3,'':4};return(si[va]||4)-(si[vb]||4);}
+    if(col==='sev'){const si={'SEV 1':1,'SEV 2':2,'SEV 3':3,'':4};const k=r=>r._new?0:(si[r._origSev||r.sev]||4);return k(a)-k(b);}
     return va.localeCompare(vb)*dir;
   }),[data,sort]);
 
@@ -37,6 +44,9 @@ function DamageLines({data,fleet,onSelectPart}){
   }
 
   return x('div',{className:'dashboard-container'},
+    edit?.editMode&&x('div',{className:'mb-3 mt-1'},adding
+      ?x(AddLine,{data,onDone:()=>setAdding(false)})
+      :x('button',{className:'btn btn-sm btn-primary',onClick:()=>setAdding(true)},x('i',{className:'mdi mdi-plus me-1'}),'Add a damage line')),
     x('div',{className:'d-flex align-items-center gap-2 mb-3 mt-1 flex-wrap'},
       x('span',{className:'small text-muted me-1'},'Sort:'),
       x(SortBtn,{k:'sev',l:'Severity'}),
@@ -49,7 +59,7 @@ function DamageLines({data,fleet,onSelectPart}){
     x('div',{className:'d-flex flex-column gap-2'},
       sorted.map((row,i)=>{
         const dot=row.dot||{};
-        const thumb=row.images.damaged[0]||row.images.healthy[0];
+        const thumb=row.images.damaged.find(i=>!i.gt)||row.images.healthy.find(i=>!i.gt);
         const isOpen=expanded[i];
         const cls=yardCls(dot.yardAction);
         const ycl=`bg-${cls}-subtle text-${cls}-emphasis border-${cls}`;
@@ -59,12 +69,13 @@ function DamageLines({data,fleet,onSelectPart}){
             x('div',{className:'d-flex align-items-start gap-3'},
               thumb&&x('div',{style:{width:52,height:36,borderRadius:4,overflow:'hidden',flexShrink:0,background:'var(--bs-gray-200)'},onClick:()=>onSelectPart(row.carPart,row.detection)},
                 x('img',{className:'dd-photo',src:imgUrl(thumb.path),alt:'',style:{width:'100%',height:'100%',objectFit:'contain'},onError:e=>{e.target.style.display='none';}})),
+              x(GtSlots,{healthy:[...row.images.healthy,...(partHealthy[row.carPart]||[])],damaged:row.images.damaged,onOpen:()=>onSelectPart(row.carPart,row.detection)}),
               x('div',{className:'flex-fill',style:{minWidth:0}},
                 x('div',{className:'d-flex align-items-center gap-2 flex-wrap mb-1'},
                   x('span',{className:'fw-semibold small',style:{cursor:'pointer'},onClick:()=>onSelectPart(row.carPart,row.detection)},row.carPart),
                   x('span',{className:'text-muted small'},'·'),
                   x('span',{className:'small'},row.detection),
-                  x(SevBadge,{sev:row.sev,fleet}),
+                  x(SevEdit,{row,fleet}),
                   x(DotBadge,{tier:dot.regTier}),
                   x(ImpactBadge,{row})
                 ),
