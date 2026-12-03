@@ -1,0 +1,13 @@
+- [x] Keep the new summary opening page and inline reading guide.
+- [x] Step 1: Bring over all catalog records, search, part browsing, diagrams, damage details and photos.
+- [x] Verify Step 1 on desktop and phone, including search → details → photo and diagram → part.
+- [ ] Private access step (delegated by user to another agent; see HANDOVER.md): Add invite-only sign-in and private customer views.
+- [ ] Shared editing step (delegated to another agent; depends on private access): Store proposals and uploaded photos privately, with admin review and cross-device saving.
+- [x] Bring over the original dictionary’s coverage, parts table, damage lines, location view and export.
+- [x] Restore original browsing filters, detail fields and richer photo tools with a familiar, cleaner dictionary layout.
+- [x] Audit editing/proposal parity: session review drafts support severity/reasons, new lines, links, ground truth attachments, undo, copy and download; customer-scoped sharing waits for private access.
+- [x] Verify all new pages and catalog flows on desktop and phone.
+- [x] Reduce browsing photo weight and repeated search work; verify navigation and typing.
+- [x] Leave a handover for another agent covering invite-only access, private assets and shared saving.
+- [ ] Copy the latest dictionary source to main in aaron-gold/damage-dictionary, preserving old history and excluding private configuration.
+- [x] Commit the performance updates and handover for repository sync.

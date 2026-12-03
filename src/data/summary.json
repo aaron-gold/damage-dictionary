@@ -1,0 +1,64 @@
+{
+ "total": 355,
+ "sev": {
+  "1": 150,
+  "2": 146,
+  "3": 59
+ },
+ "tier": {
+  "1": 72,
+  "2": 94,
+  "4": 175,
+  "3": 14
+ },
+ "impact": {
+  "pm": 64,
+  "cost": 32,
+  "score": 41,
+  "lease": 12,
+  "mpg": 26
+ },
+ "areas": [
+  {
+   "area": "Body",
+   "s1": 90,
+   "s2": 128,
+   "s3": 56
+  },
+  {
+   "area": "Undercarriage",
+   "s1": 33,
+   "s2": 1,
+   "s3": 0
+  },
+  {
+   "area": "Tires",
+   "s1": 27,
+   "s2": 17,
+   "s3": 3
+  }
+ ],
+ "topParts": [
+  {
+   "part": "Tires",
+   "oos": 13
+  },
+  {
+   "part": "Tail Lights/Brake Lights",
+   "oos": 6
+  },
+  {
+   "part": "Glad hands",
+   "oos": 4
+  },
+  {
+   "part": "Fuel tank",
+   "oos": 3
+  },
+  {
+   "part": "Cowl Turn signals",
+   "oos": 3
+  }
+ ],
+ "withPhotos": 275
+}

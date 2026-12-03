@@ -1,97 +1,51 @@
 # UVeye Damage Dictionary
 
-A visual reference for every kind of damage UVeye can detect on tractors and trailers: what it looks like, why it matters, what to do about it, and what it costs. It is a static single-page app (React + Vite) that loads its catalog from JSON at runtime.
+A shared detection library for tractor and trailer damage: a place to learn what UVeye can detect, review what it found, and refine the catalog together.
 
-**Live:** https://aaron-gold.github.io/damage-dictionary/
+The app opens on a calm executive summary. The detailed dictionary views sit behind it.
 
-## What it shows
+## What is built
 
-Every damage type carries three independent tags:
+| Area | State |
+| --- | --- |
+| Executive summary home (`/`) | Done — headline figures, status breakdown, risk and cost panels, inline reading guide |
+| Browse (`/catalog`) | Done — search, filters, part browsing, damage details, diagrams, photo viewer |
+| Parts (`/parts`) | Done — grouped part table with detail panels |
+| Damage lines (`/damage-lines`) | Done — full catalog list with filters, sorting, pagination |
+| Location (`/location`) | Done — vehicle diagrams with clickable regions |
+| Coverage (`/coverage`) | Done — coverage audit table |
+| Export (`/export`) | Done — branded PDF print, CSV, JSON |
+| Photo tools | Done — zoom/pan, brightness/contrast, damage boxes, thumbnails |
+| Review drafts | Done for one session — severity changes with reasons, new damage lines, inspection links, ground-truth photos, undo, copy, download |
+| Speed | Done — browsing photos download ~264 KB instead of ~26 MB; search no longer stutters |
 
-| Tag | Question | Values |
-| --- | --- | --- |
-| **SEV** | How urgent? (UVeye severity) | SEV 1 Grounding, SEV 2 High impact, SEV 3 Cosmetic & condition |
-| **DOT status** | What do the rules say? | Tier 1 Out-of-Service, Tier 2 Violation, Tier 3 State DOT, Tier 4 Non-DOT |
-| **Impact** | What does it cost? | MPG, PM / early repair, high-cost repair, driver score, lease return |
+## Open items
 
-SEV and DOT are different scales. A SEV 1 is not always a DOT item, and a DOT item is not always SEV 1.
+These are not built yet. Do not describe the catalog as private.
 
-Tabs: **Overview**, **Location** (clickable truck and trailer diagrams), **Damage Lines**, **Car Parts**, **Browse**, **Coverage**. Clicking any part or line opens a detail panel with ground truth and scan photos, why it matters, the yard action, the regulation and fleet impact.
+1. **User management and access.** No sign-in exists. The plan is admin-invited accounts only, no self sign-up, with each person scoped to one customer or to UVeye, and an admin page to invite people, assign customers and remove access.
+2. **Private customer views.** Customer isolation is not implemented. Anyone who can reach the app can see everything.
+3. **Private catalog and photos.** Records and reference media are currently read-only public CDN assets. The original public GitHub repository also exposes its catalog and media, so nothing here is private yet — removing that exposure needs the repository owner.
+4. **Shared saving.** Edits and attached photos live only in the current browser tab. Download is explicit and a leave-page warning protects unexported drafts, but there is no cross-device or shared saving, and no admin review of proposals.
 
-## Run locally
+Full details, the build order and what must be verified before claiming privacy: see [HANDOVER.md](HANDOVER.md). The running task list is in [roadmap.md](roadmap.md).
 
-```bash
-npm ci
-npm run dev        # http://localhost:5173/damage-dictionary/
-npm run build      # production build into dist/
-npm run preview    # serve the production build
+## Development
+
+You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+
+```sh
+git clone <this-repository-url>
+cd <repository-name>
+npm i
+npm run dev
 ```
 
-Node 20 or newer. The app is served under `/damage-dictionary/` (see `base` in `vite.config.js`), so local URLs include that path.
+Tests: `npm test`. Lint: `npm run lint`.
 
-## Customer views
+## Built with
 
-Routing is hash-based, so a customer link needs no server rules:
-
-```
-/#/                  general (internal) view
-/#/fleet/<id>        customer view, for example /#/fleet/mvt
-```
-
-A customer view takes that customer's logo and colour, hides links to other customers, and limits export branding to that customer. Add or change customers in `FLEET_BRANDS` in `src/constants.js`.
-
-## Edit mode
-
-The **Edit mode** switch (top bar) lets a user propose changes on the Damage Lines, Car Parts and Coverage tabs:
-
-- change a line's severity (1, 2, 3) with an optional reason
-- add a new damage line (searchable part and damage-type dropdowns, with add-if-missing)
-- attach a UVeye link to a line
-- attach ground truth images (healthy and damaged) in the detail panel
-
-**Scope.** In a customer view, edits apply to that customer only. In the general view, edits apply to every view. Customer edits sit on top of general ones.
-
-**Storage.** Edits do not change the catalog. For now they are stored in the browser (`localStorage`, keys `dd_proposals:<scope>`), so they are per browser and per device. Users can copy, download or email them from the edit bar. Real shared storage and user management are not built yet.
-
-To enable the "Send to UVeye" button, set `FEEDBACK_EMAIL` in `src/constants.js`.
-
-## Data
-
-The catalog and photos are loaded at runtime from public GitHub repositories (URLs in `src/constants.js`):
-
-- `LIB_URL`: `damage-library.json`, one entry per damage line
-- `IMG_BASE`: scan example photos under `images/`
-
-Each entry has `carPart`, `detection`, `sev`, `category`, `vehicle`, `orientation`, `images`, `scanLinks` and a `dot` object (`regTier`, `cfr`, `oosTrigger`, `csaPoints`, `whyFindIt`, `fleetImpact`, `yardAction`, `recImpact`, and more).
-
-**Scan photos vs ground truth.** Scan photos come from the catalog. Ground truth images (real photographs of healthy and damaged parts) are separate: none exist yet, so every card shows dashed placeholders until they are added in edit mode.
-
-## Project layout
-
-```
-src/
-  App.jsx              routing, fleet and data context
-  constants.js         data URLs, severity text, fleet brands, FEEDBACK_EMAIL
-  edit.jsx             edit-mode store (scoped proposals layered over the catalog)
-  zoneMap.js           diagram shape -> catalog part mapping (edit to refine)
-  photoAdjust.js       brightness / contrast for catalog photos
-  layout/assets/diagrams/   per-part SVG outlines and the diagrams they sit on
-  components/          Shell, Overview, Location, DamageLines, CarParts, Browse,
-                       Coverage, PDV (detail panel), Intro, EditBar, ExportModal, ...
-  styles/lobby.css     Lobby-based theme, customer-view tinting, component styles
-public/brand/          UVeye logo files
-```
-
-## Export
-
-PDF (print view), CSV and JSON with these columns: Car Part, Detection, SEV, Category, Vehicle, DOT Tier, Fleet Impact.
-
-## Deploy
-
-Pushing to `main` runs `.github/workflows/deploy.yml`, which runs `npm ci`, `npm run build` and publishes `dist/` to GitHub Pages. In the repository settings, Pages > Source must be **GitHub Actions**.
-
-Keep `package-lock.json` pointing at `registry.npmjs.org`. A lockfile generated against a local mirror makes installs hang on GitHub's runners.
-
-## Status
-
-Not built yet: shared storage for edits, user management, and a delivery address for proposals.
+- TanStack Start
+- TypeScript
+- React
+- Tailwind CSS
