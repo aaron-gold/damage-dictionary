@@ -9,5 +9,5 @@
 - [x] Verify all new pages and catalog flows on desktop and phone.
 - [x] Reduce browsing photo weight and repeated search work; verify navigation and typing.
 - [x] Leave a handover for another agent covering invite-only access, private assets and shared saving.
-- [ ] Copy the latest dictionary source to main in aaron-gold/damage-dictionary, preserving old history and excluding private configuration.
+- [x] Copy the latest dictionary source to main in aaron-gold/damage-dictionary, preserving old history and excluding private configuration.
 - [x] Commit the performance updates and handover for repository sync.
